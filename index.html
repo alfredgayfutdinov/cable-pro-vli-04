@@ -2972,6 +2972,7 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
             const seg = state.vliSegs.find(x => x.id === id);
             if (!seg) return;
             seg.sec = sec;
+            seg.secManual = true;
             saveState();
             renderVliSegments();
             updateVliSummary();
