@@ -15,16 +15,7 @@
     <link id="pwa-manifest-link" rel="manifest" href="">
 
     <script>
-        (function () {
-            var m = 'dark';
-            try { m = localStorage.getItem('kabelpro_theme') || 'dark'; } catch (e) {}
-            var light = m === 'light' || (m === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-            var r = document.documentElement;
-            r.classList.remove('dark', 'light'); r.classList.add(light ? 'light' : 'dark');
-            r.setAttribute('data-theme-mode', m);
-            var mt = document.querySelector('meta[name="theme-color"]');
-            if (mt) mt.setAttribute('content', light ? '#F4F3EF' : '#07060e');
-        })();
+        (function(){var r=document.documentElement;r.classList.remove('light');r.classList.add('dark');r.setAttribute('data-theme-mode','dark');var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content','#202329');})();
     </script>
 
     <script>
@@ -916,7 +907,7 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
                         </svg>
                         <span class="text-[11px] lg:text-xs">В меню</span>
                     </button>
-                    <button type="button" class="theme-icon-btn hidden lg:inline-flex items-center justify-center ml-2" onclick="toggleThemeQuick()" aria-label="Переключить светлую и тёмную тему" title="Светлая / тёмная тема"><svg class="i-sun w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+                    
                 </div>
 
                 <!-- Центр: логотип и подзаголовок -->
@@ -935,7 +926,7 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
 
                 <!-- Правая часть: на ПК здесь отображается переключатель режимов (Потери ΔU / Подбор или Кабель / Заземление) -->
                 <div class="w-[80px] lg:w-[280px] flex items-center justify-end shrink-0">
-                    <button type="button" class="theme-icon-btn inline-flex items-center justify-center lg:hidden" onclick="toggleThemeQuick()" aria-label="Переключить светлую и тёмную тему" title="Светлая / тёмная тема"><svg class="i-sun w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+                    
                     <div id="desktop-header-tabs" class="hidden lg:flex items-center justify-end"></div>
                 </div>
             </div>
@@ -948,13 +939,7 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
                 <div class="px-1 lg:text-center lg:mb-6">
                     <span class="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-[#00f2fe]">Выберите раздел расчёта</span>
                     <p class="text-xs lg:text-sm text-slate-400 mt-0.5">ГОСТ 31996-2012 • ГОСТ 34834-2022 • ПУЭ 7 изд. • Методика М.В. Дмитриева</p>
-                    <div class="mt-3 lg:flex lg:justify-center">
-                        <div class="theme-seg" role="group" aria-label="Тема оформления">
-                            <button type="button" data-theme-btn="light" aria-pressed="false" onclick="setTheme('light')">Светлая</button>
-                            <button type="button" data-theme-btn="dark" aria-pressed="false" onclick="setTheme('dark')">Тёмная</button>
-                            <button type="button" data-theme-btn="auto" aria-pressed="false" onclick="setTheme('auto')">Авто</button>
-                        </div>
-                    </div>
+                    
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 lg:gap-5">
@@ -2326,39 +2311,11 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
                 groundingCore: null, groundingScreen: null
             }
         };
-        // ===== ТЕМА ОФОРМЛЕНИЯ: light / dark / auto =====
-        const THEME_KEY = 'kabelpro_theme';
-        let themeMode = 'auto';
-        try { const t = localStorage.getItem(THEME_KEY); if (t === 'light' || t === 'dark' || t === 'auto') themeMode = t; } catch (e) {}
-        function isLightTheme() {
-            if (themeMode === 'light') return true;
-            if (themeMode === 'dark') return false;
-            return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-        }
-        function svgTheme() { return isLightTheme() ? 'light' : 'dark'; }
-        function applyTheme(rerender) {
-            const light = isLightTheme(), root = document.documentElement;
-            root.classList.remove('light', 'dark');
-            root.classList.add(light ? 'light' : 'dark');
-            root.setAttribute('data-theme-mode', themeMode);
-            const mt = document.querySelector('meta[name="theme-color"]');
-            if (mt) mt.setAttribute('content', light ? '#F4F3EF' : '#07060e');
-            document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-btn') === themeMode)));
-            // SVG-схемы заземления рисуются в JS и зависят от темы
-            if (rerender && state.mod === 'hv') { try { runHvCalculation(); } catch (e) {} }
-        }
-        function setTheme(mode) {
-            themeMode = mode;
-            try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
-            applyTheme(true);
-        }
-        function toggleThemeQuick() { setTheme(isLightTheme() ? 'dark' : 'light'); }
-        try {
-            const mq = window.matchMedia('(prefers-color-scheme: light)');
-            const onSysTheme = () => { if (themeMode === 'auto') applyTheme(true); };
-            if (mq.addEventListener) mq.addEventListener('change', onSysTheme); else if (mq.addListener) mq.addListener(onSysTheme);
-        } catch (e) {}
-
+        // Fixed dark graphite theme.
+        const themeMode='dark';
+        function isLightTheme(){return false;}
+        function svgTheme(){return 'dark';}
+        function applyTheme(rerender){const root=document.documentElement;root.classList.remove('light');root.classList.add('dark');root.setAttribute('data-theme-mode','dark');const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content','#202329');if(rerender&&state.mod==='hv'){try{runHvCalculation();}catch(e){}}}
         function loadState() {
             try {
                 const s = JSON.parse(localStorage.getItem('kabelpro_v28'));
@@ -5031,7 +4988,27 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
 
             if (format === 'word') {
                 const wordHeader = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>`;
-                const wordFooter = `<style>@page WordSection1 {size:595.3pt 841.9pt;margin:56.7pt 42.5pt 56.7pt 70.9pt;mso-footer-margin:28.35pt;mso-footer:f1;} div.WordSection1 {page:WordSection1;} </style>`;
+                const wordFooter = `<style>@page WordSection1 {size:595.3pt 841.9pt;margin:56.7pt 42.5pt 56.7pt 70.9pt;mso-footer-margin:28.35pt;mso-footer:f1;} div.WordSection1 {page:WordSection1;} 
+/* ENGINEERING MINIMALISM: MATTE GRAPHITE / AMBER */
+:root{--dv-bg:#202329;--dv-sidebar:#252a31;--dv-card:#2b3038;--dv-sub:#252a31;--dv-input:#1e2329;--dv-accent:#d99118;--dv-accent-2:#f0b64d;--dv-border:#3b424c;--dv-text:#e7e9ec;--dv-muted:#9ba3ad;--dv-focus:rgba(217,145,24,.22)}
+html.dark,html.dark body{background:var(--dv-bg)!important;color:var(--dv-text);font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+html.dark #app-shell{background:var(--dv-bg)!important;border-color:var(--dv-border)!important}
+html.dark .glass-panel{background:var(--dv-card)!important;border:1px solid var(--dv-border)!important;box-shadow:0 2px 8px rgba(0,0,0,.16)!important;backdrop-filter:none!important}
+html.dark .glass-sub{background:var(--dv-sub)!important;border:1px solid var(--dv-border)!important}
+html.dark .neon-btn{background:var(--dv-accent)!important;box-shadow:0 2px 5px rgba(0,0,0,.18)!important}
+html.dark .pill-control{background:var(--dv-input)!important;border-color:var(--dv-border)!important}
+html.dark .pill-control:focus-within{border-color:var(--dv-accent-2)!important;box-shadow:0 0 0 2px var(--dv-focus)!important}
+html.dark .custom-scroll::-webkit-scrollbar-thumb{background:rgba(217,145,24,.38)!important}
+html.dark input,html.dark select,html.dark textarea{accent-color:var(--dv-accent)}
+html.dark input[type=number],html.dark .font-mono,.font-mono{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+html.dark input:focus,html.dark select:focus,html.dark textarea:focus{outline-color:var(--dv-accent-2)}
+html.dark button:focus-visible,html.dark a:focus-visible{outline:2px solid var(--dv-accent-2);outline-offset:2px}
+html.dark [class~="bg-[#00f2fe]"],html.dark [class^="bg-[#00f2fe]/"],html.dark [class*=" bg-[#00f2fe]/"]{background-color:var(--dv-accent)!important}
+html.dark [class~="text-[#00f2fe]"],html.dark [class~="text-[#a855f7]"],html.dark [class~="text-[#c084fc]"],html.dark [class~="text-[#d8b4fe]"]{color:var(--dv-accent-2)!important}
+html.dark [class^="border-[#00f2fe]"],html.dark [class*=" border-[#00f2fe]"],html.dark [class^="border-[#8b5cf6]"],html.dark [class*=" border-[#8b5cf6]"],html.dark [class^="border-[#a855f7]"],html.dark [class*=" border-[#a855f7]"]{border-color:var(--dv-border)!important}
+html.dark [class*="from-[#00f2fe]"],html.dark [class*="to-[#8b5cf6]"],html.dark [class*="from-[#8b5cf6]"]{--tw-gradient-from:var(--dv-accent)!important;--tw-gradient-to:var(--dv-accent)!important}
+html.dark [class*="shadow-[0_0_"],html.dark [class*="shadow-violet-"]{box-shadow:none!important}
+</style>`;
                 const wordField = `<div style="mso-element:footer" id="f1"><p class="MsoFooter" style="text-align:center;font-size:10pt;font-style:normal;"><span style="mso-field-code:' PAGE '">1</span></p></div>`;
                 const wordContent = formattedHtml.replace('<html lang="ru">', wordHeader).replace('</head>',wordFooter+'</head>').replace('<body>','<body><div class="WordSection1">').replace('</body>',wordField+'</div></body>');
                 const blob = new Blob(['﻿', wordContent], { type: 'application/msword;charset=utf-8' });
