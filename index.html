@@ -2765,7 +2765,8 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
         function updVliSeg(id, f, v, full) {
             const s = state.vliSegs.find(x => x.id === id); if (!s) return;
             s[f] = v;
-            if (f === 'type' && !VLI_DB[s.sec][v]) s.sec = vliSecsFor(v).slice(-1)[0];   // СИП-4: максимум 120 мм²
+            if (f === 'sec') s.secManual = true;
+            if (f === 'type') { s.secManual = false; if (!VLI_DB[s.sec][v]) s.sec = vliSecsFor(v).slice(-1)[0]; }   // СИП-4: максимум 120 мм²
             saveState();
             if (full) renderVliSegments();
             else {
@@ -2781,7 +2782,44 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
         function dupVliSeg(id) { const idx = state.vliSegs.findIndex(x => x.id === id); if (idx === -1) return; state.vliSegs.splice(idx + 1, 0, { ...state.vliSegs[idx], id: Date.now(), name: state.vliSegs[idx].name + ' (копия)' }); saveState(); renderVliSegments(); updateVliSummary(); showToast('Участок дублирован'); }
         function delVliSeg(id) { if (state.vliSegs.length <= 1) return; state.vliSegs = state.vliSegs.filter(x => x.id !== id); saveState(); renderVliSegments(); updateVliSummary(); }
 
+        function getVliRecommendedSection(seg) {
+            const candidates = vliSecsFor(seg.type).map(sec => {
+                const testSeg = { ...seg, sec };
+                const m = calcVliSeg(testSeg);
+                const totalDrop = state.vliSegs.reduce((sum, other) =>
+                    sum + calcVliSeg(other.id === seg.id ? testSeg : other).dPct, 0);
+                return { sec, ok: m.iDop >= m.cur && totalDrop <= state.vliLimit };
+            });
+            return candidates.find(x => x.ok)?.sec ?? null;
+        }
+
+        function syncVliAutomaticSections() {
+            let changed = false;
+            // Several passes allow automatically selected sections to settle against one another.
+            for (let pass = 0; pass < 3; pass++) {
+                const next = state.vliSegs.map(seg => ({
+                    id: seg.id,
+                    sec: seg.secManual === true ? seg.sec : getVliRecommendedSection(seg)
+                }));
+                let passChanged = false;
+                next.forEach(item => {
+                    const seg = state.vliSegs.find(x => x.id === item.id);
+                    if (seg && seg.secManual !== true && item.sec && seg.sec !== item.sec) {
+                        seg.sec = item.sec;
+                        passChanged = changed = true;
+                    }
+                });
+                if (!passChanged) break;
+            }
+            if (changed) {
+                saveState();
+                renderVliSegments();
+            }
+            return changed;
+        }
+
         function updateVliSummary() {
+            syncVliAutomaticSections();
             let dV = 0, dPct = 0, len = 0, dP = 0, over = false;
             const rows = state.vliSegs.map((s, idx) => {
                 const m = calcVliSeg(s);
@@ -2873,8 +2911,11 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
                 const recIndex = candidates.findIndex(x => x.ok);
                 const rec = recIndex >= 0 ? candidates[recIndex] : null;
                 const visible = rec
-                    ? candidates.slice(Math.max(0, recIndex - 1), Math.min(candidates.length, recIndex + 3))
-                    : candidates.slice(-3);
+                    ? candidates.slice(
+                        Math.max(0, Math.min(candidates.length - 5, recIndex - 2)),
+                        Math.min(candidates.length, Math.max(5, recIndex + 3))
+                    )
+                    : candidates.slice(Math.max(0, candidates.length - 5));
                 const totalAfter = rec ? rec.totalDrop : null;
                 const badge = rec
                     ? '<span class="text-[9px] px-2 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">Подходит</span>'
