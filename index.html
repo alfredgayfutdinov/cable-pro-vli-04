@@ -1017,7 +1017,7 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
 
                 <!-- ПОДВКЛАДКА 1: ПОТЕРИ НАПРЯЖЕНИЯ -->
                 <div id="vli-subtab-drop" class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
-                    <div class="lg:col-span-7 space-y-3">
+                    <div class="lg:col-span-5 space-y-3">
                         <div class="glass-panel rounded-2xl p-2 px-3 flex items-center justify-between gap-2 flex-wrap border-amber-400/30">
                             <div class="relative flex items-center bg-amber-400/15 border border-amber-400/55 rounded-full px-3 py-1.5">
                                 <span class="text-[10px] text-slate-300 font-semibold mr-1.5 whitespace-nowrap">Сеть:</span>
@@ -1061,78 +1061,17 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
                         <div id="vli-segments-container" class="space-y-2.5"></div>
                     </div>
 
-                    <div class="hidden lg:block lg:col-span-5 lg:sticky lg:top-0 space-y-3">
+                    <div class="lg:col-span-7 lg:sticky lg:top-0 space-y-3">
                         <div class="px-1 pt-0.5 flex items-center justify-between">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Сводный результат ВЛИ</span>
                             <span class="text-[10px] text-slate-400">ПУЭ 7 изд. • ГОСТ 31946-2012</span>
                         </div>
                         <div id="vli-desktop-summary-box" class="space-y-3"></div>
+                        <div class="px-1 pt-1"><span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Подбор оптимального сечения по участкам</span><p class="text-[10px] text-slate-400 mt-1">Рекомендации учитывают ток каждого участка и суммарные потери напряжения всей линии при текущих сечениях остальных участков.</p></div>
+                        <div id="vli-selection-result-box" class="space-y-3"></div>
                     </div>
                 </div>
 
-                <!-- ПОДВКЛАДКА 2: ПОДБОР СЕЧЕНИЯ -->
-                <div id="vli-subtab-select" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
-                    <div class="lg:col-span-5 space-y-3">
-                        <div class="glass-panel rounded-2xl p-2 px-2.5 flex items-center justify-between gap-1.5 flex-wrap border-amber-400/30">
-                            <div class="relative flex items-center bg-amber-400/15 border border-amber-400/55 rounded-full px-2.5 py-1.5">
-                                <select id="vli-sel-voltage" onchange="runVliSelection()"
-                                    class="bg-transparent text-amber-300 font-mono text-[11px] font-extrabold outline-none appearance-none cursor-pointer pr-3">
-                                    <option value="0.38" class="bg-[#0b0a17] text-white">380В (4ж)</option>
-                                    <option value="0.40" class="bg-[#0b0a17] text-white">400В (4ж)</option>
-                                    <option value="0.22" class="bg-[#0b0a17] text-white">220В (1-ф)</option>
-                                    <option value="0.23" class="bg-[#0b0a17] text-white">230В (1-ф)</option>
-                                </select>
-                                <span class="pointer-events-none absolute right-2 text-[8px] text-amber-300">▼</span>
-                            </div>
-                            <div class="relative flex items-center bg-[#a855f7]/15 border border-[#a855f7]/55 rounded-full px-2.5 py-1.5">
-                                <span class="text-[10px] text-slate-300 font-semibold mr-1 whitespace-nowrap">&Delta;Uдоп:</span>
-                                <input id="vli-sel-maxdrop" type="number" step="0.5" min="0.5" max="20" value="5" oninput="runVliSelection()"
-                                    class="w-8 bg-transparent text-right font-mono text-[11px] font-extrabold text-white outline-none">
-                                <span class="text-[10px] text-amber-300 font-mono font-bold ml-0.5">%</span>
-                            </div>
-                            <div class="relative flex items-center bg-rose-500/10 border border-rose-400/45 rounded-full px-2.5 py-1.5">
-                                <span class="text-[10px] text-slate-300 font-semibold mr-1 whitespace-nowrap">&theta;:</span>
-                                <input id="vli-sel-temp" type="number" step="5" min="20" max="90" value="70" oninput="runVliSelection()"
-                                    class="w-7 bg-transparent text-right font-mono text-[11px] font-extrabold text-white outline-none">
-                                <span class="text-[10px] text-rose-300 font-mono font-bold ml-0.5">°C</span>
-                            </div>
-                            <div class="pill-control px-2.5 py-1.5 flex items-center">
-                                <span class="text-[10px] text-slate-400 font-semibold mr-1 whitespace-nowrap">Kпоп:</span>
-                                <input id="vli-sel-k" type="number" step="0.05" min="0.5" max="1.2" value="1" oninput="runVliSelection()"
-                                    class="w-8 bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                            </div>
-                        </div>
-
-                        <div class="px-1 pt-0.5 flex items-center justify-between">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Исходные параметры ВЛИ</span>
-                            <span class="text-[10px] text-slate-500">Жила: алюминий (Al)</span>
-                        </div>
-
-                        <div class="glass-panel segment-card rounded-2xl relative overflow-hidden space-y-2.5">
-                            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-400"></div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs sm:text-sm font-bold text-white">Параметры подбираемого провода</span>
-                                <span id="vli-sel-calc-ip-badge" class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amber-400/12 text-amber-300 border border-amber-400/40">Ip: — А</span>
-                            </div>
-                            <div class="grid grid-cols-12 gap-1.5 items-center">
-                                <div class="col-span-12 pill-control px-2.5 py-1 flex items-center justify-center relative">
-                                    <select id="vli-sel-type" onchange="runVliSelection()"
-                                        class="w-full bg-transparent text-white font-mono text-[11px] font-bold outline-none text-center appearance-none cursor-pointer pr-3">
-                                        <option value="SIP2" class="bg-[#0b0a17] text-white">СИП-2 (3×S + нулевая несущая жила)</option>
-                                        <option value="SIP4" class="bg-[#0b0a17] text-white">СИП-4 (все жилы одинаковые, до 120 мм²)</option>
-                                    </select>
-                                    <span class="pointer-events-none absolute right-2.5 text-[8px] text-slate-400">▼</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-12 gap-1.5 items-center">
-                                <div class="col-span-4"><span class="field-caption">Длина линии</span><div class="field-value-wrap"><div class="field-value-box"><input id="vli-sel-length" type="number" step="5" min="1" value="200" oninput="runVliSelection()"></div><span class="field-unit">м</span></div></div>
-                                <div class="col-span-5"><span class="field-caption">Передаваемая мощность</span><div class="field-value-wrap"><div class="field-value-box"><input id="vli-sel-power" type="number" step="1" min="0.1" value="50" oninput="runVliSelection()"></div><span class="field-unit">кВт</span></div></div>
-                                <div class="col-span-3"><span class="field-caption">Коэфф. мощности</span><div class="field-value-wrap"><div class="field-value-box"><input id="vli-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runVliSelection()"></div><span class="field-unit">&phi;</span></div></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="vli-selection-result-box" class="lg:col-span-7 space-y-3"></div>
-                </div>
             </section>
 
             <!-- =====================================================
@@ -2739,34 +2678,20 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
             g('vli-limit-input').value = state.vliLimit;
             g('vli-temp-input').value = state.vliTemp;
             g('vli-k-input').value = state.vliK;
-            g('vli-sel-voltage').value = state.vliV;
-            g('vli-sel-maxdrop').value = state.vliLimit;
-            g('vli-sel-temp').value = state.vliTemp;
-            g('vli-sel-k').value = state.vliK;
         }
 
         function switchVliSubTab(sub) {
-            state.vliSub = sub;
-            const isDrop = sub === 'drop';
-            document.getElementById('vli-subtab-drop').classList.toggle('hidden', !isDrop);
-            document.getElementById('vli-subtab-select').classList.toggle('hidden', isDrop);
-            document.getElementById('vli-floating-dock').classList.toggle('hidden', !isDrop);
-            const act = 'bg-gradient-to-r from-amber-400/15 to-[#8b5cf6]/25 text-white border border-amber-400/40 font-bold shadow-[0_0_15px_rgba(251,191,36,0.12)]';
-            const idle = 'bg-white/5 text-slate-400 border border-white/5 hover:text-white font-semibold';
-            const ico = (on, d) => `<svg class="w-4 h-4 ${on ? 'text-amber-300' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
-            document.getElementById('module-bottom-nav').innerHTML = `<div class="grid grid-cols-2 gap-2">
-                <button onclick="switchVliSubTab('drop')" class="flex items-center justify-center gap-2 py-3.5 rounded-2xl text-xs transition ${isDrop ? act : idle}">${ico(isDrop, 'M13 17h8m0 0V9m0 8l-8-8-4 4-6-6')}<span>Потери &Delta;U</span></button>
-                <button onclick="switchVliSubTab('select')" class="flex items-center justify-center gap-2 py-3.5 rounded-2xl text-xs transition ${!isDrop ? act : idle}">${ico(!isDrop, 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z')}<span>Подбор сечения</span></button>
-            </div>`;
-
-            const deskTabs = document.getElementById('desktop-header-tabs');
-            if (deskTabs) {
-                deskTabs.innerHTML = `<div class="hidden lg:grid grid-cols-2 gap-1.5 bg-[#07060e]/90 p-1 rounded-xl border border-[#8b5cf6]/35">
-                    <button onclick="switchVliSubTab('drop')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${isDrop ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'text-slate-400 hover:text-white'}">Потери &Delta;U</button>
-                    <button onclick="switchVliSubTab('select')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${!isDrop ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'text-slate-400 hover:text-white'}">Подбор сечения</button>
-                </div>`;
-            }
-            if (isDrop) { renderVliSegments(); updateVliSummary(); } else runVliSelection();
+            state.vliSub = 'drop';
+            const drop = document.getElementById('vli-subtab-drop');
+            if (drop) drop.classList.remove('hidden');
+            const dock = document.getElementById('vli-floating-dock');
+            if (dock) dock.classList.remove('hidden');
+            const bottom = document.getElementById('module-bottom-nav');
+            if (bottom) bottom.innerHTML = '';
+            const desk = document.getElementById('desktop-header-tabs');
+            if (desk) desk.innerHTML = '';
+            renderVliSegments();
+            updateVliSummary();
         }
 
         function getVliParams(sec, type, vStr, theta, k) {
@@ -2914,61 +2839,100 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
                         </table>
                     </div>
                 </div>`;
+            renderVliSelectionResults();
         }
 
-        function runVliSelection() {
-            const g = id => document.getElementById(id);
-            const vStr = g('vli-sel-voltage').value, type = g('vli-sel-type').value;
-            state.vliV = vStr;
-            state.vliLimit = +g('vli-sel-maxdrop').value || 5;
-            state.vliTemp = Math.min(90, Math.max(20, +g('vli-sel-temp').value || 70));
-            state.vliK = Math.min(1.2, Math.max(0.5, +g('vli-sel-k').value || 1));
-            saveState();
-            const P = +g('vli-sel-power').value || 10, L = +g('vli-sel-length').value || 50, cos = Math.min(1, Math.max(0.1, +g('vli-sel-cosphi').value || 0.9));
-            const lim = state.vliLimit, theta = state.vliTemp;
-            const is1Ph = isLvSinglePhase(vStr), uKv = parseFloat(vStr), sin = Math.sqrt(Math.max(0, 1 - cos * cos));
-            const cur = P / ((is1Ph ? uKv : Math.sqrt(3) * uKv) * cos);
-            g('vli-sel-calc-ip-badge').textContent = `Ip: ${cur.toFixed(1)} А`;
-
-            const list = vliSecsFor(type).map(sec => {
-                const p = getVliParams(sec, type, vStr, theta, state.vliK);
-                const dV = (is1Ph ? 2 : Math.sqrt(3)) * cur * (L / 1000) * (p.r0 * cos + p.x0 * sin);
-                const dPct = (dV / (uKv * 1000)) * 100;
-                return { sec, r0: p.r0, totIdop: p.iDop, dV, dPct, loadPct: (cur / p.iDop) * 100, ok: p.iDop >= cur && dPct <= lim };
-            });
-            const box = g('vli-selection-result-box');
-            const recIdx = list.findIndex(x => x.ok);
-            if (recIdx === -1) {
-                box.innerHTML = `<div class="glass-panel rounded-2xl p-4 pl-5 relative overflow-hidden text-xs text-rose-300"><div class="absolute left-0 top-0 bottom-0 w-1.5 bg-rose-500"></div>Недостаточно сечения до ${list[list.length - 1].sec} мм² (Ip = ${cur.toFixed(1)} А, ΔU при максимальном сечении ${list[list.length - 1].dPct.toFixed(2)}%). Сократите участок, разбейте нагрузку на несколько линий или увеличьте ΔUдоп.</div>`;
+        function renderVliSelectionResults() {
+            const box = document.getElementById('vli-selection-result-box');
+            if (!box) return;
+            const lim = state.vliLimit;
+            const currentTotal = state.vliSegs.reduce((sum, seg) => sum + calcVliSeg(seg).dPct, 0);
+            if (!state.vliSegs.length) {
+                box.innerHTML = '<div class="glass-panel rounded-xl p-3 text-xs text-slate-400">Добавьте хотя бы один участок линии для подбора сечения.</div>';
                 return;
             }
-            const rec = list[recIdx], slice = list.slice(Math.max(0, recIdx - 1), recIdx + 3);
-            const duColor = rec.dPct < lim * 0.67 ? 'text-emerald-400' : (rec.dPct <= lim ? 'text-amber-400' : 'text-rose-400');
-            box.innerHTML = `
-                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-3">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-400"></div>
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[10px] font-bold text-amber-300 uppercase tracking-wider block">Рекомендуемое сечение</span>
-                            <div class="text-2xl font-extrabold font-mono text-white mt-0.5">${VLI_TYPE_NAME[type]} ${rec.sec} мм² <span class="text-sm font-sans font-semibold text-slate-400">(Al)</span></div>
-                        </div>
-                        <button onclick="applyVliRec(${rec.sec},'${type}',${P},${L},${cos})" class="px-3 py-1.5 rounded-full neon-btn text-white text-xs font-bold active:scale-95 transition">+ В расчёт &Delta;U</button>
-                    </div>
+            box.innerHTML = state.vliSegs.map((seg, index) => {
+                const base = calcVliSeg(seg);
+                const candidates = vliSecsFor(seg.type).map(sec => {
+                    const testSeg = { ...seg, sec };
+                    const m = calcVliSeg(testSeg);
+                    const totalDrop = state.vliSegs.reduce((sum, other) =>
+                        sum + calcVliSeg(other.id === seg.id ? testSeg : other).dPct, 0);
+                    return {
+                        sec, r0: m.r0, current: m.cur, idop: m.iDop,
+                        segmentDrop: m.dPct, totalDrop,
+                        loadPct: m.loadPct,
+                        okCurrent: m.iDop >= m.cur,
+                        okTotal: totalDrop <= lim,
+                        ok: m.iDop >= m.cur && totalDrop <= lim
+                    };
+                });
+                const recIndex = candidates.findIndex(x => x.ok);
+                const rec = recIndex >= 0 ? candidates[recIndex] : null;
+                const visible = rec
+                    ? candidates.slice(Math.max(0, recIndex - 1), Math.min(candidates.length, recIndex + 3))
+                    : candidates.slice(-3);
+                const totalAfter = rec ? rec.totalDrop : null;
+                const badge = rec
+                    ? '<span class="text-[9px] px-2 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">Подходит</span>'
+                    : '<span class="text-[9px] px-2 py-1 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-300">Нет подходящего сечения</span>';
+                const tableRows = visible.map(x => {
+                    const status = x.ok
+                        ? '<span class="text-emerald-300 font-semibold">Подходит</span>'
+                        : '<span class="text-rose-300">Не подходит</span>';
+                    const isRec = rec && x.sec === rec.sec;
+                    return `<tr class="border-b border-white/5 ${isRec ? 'bg-amber-400/10 text-white font-bold' : 'text-slate-300'}">
+                        <td class="py-2 px-2 font-mono whitespace-nowrap">${x.sec} мм² ${isRec ? '<span class="ml-1 text-[8px] text-amber-300">РЕК.</span>' : ''}</td>
+                        <td class="py-2 px-2 font-mono whitespace-nowrap">${x.idop} А / ${Math.round(x.loadPct)}%</td>
+                        <td class="py-2 px-2 font-mono whitespace-nowrap">${x.segmentDrop.toFixed(2)}%</td>
+                        <td class="py-2 px-2 font-mono whitespace-nowrap">${x.totalDrop.toFixed(2)}%</td>
+                        <td class="py-2 px-2 text-right whitespace-nowrap">${status}</td>
+                    </tr>`;
+                }).join('');
+                const resultTitle = rec
+                    ? `${VLI_TYPE_NAME[seg.type]} ${rec.sec} мм²`
+                    : 'Требуется пересмотр параметров';
+                const recMetrics = rec ? `
                     <div class="grid grid-cols-3 gap-1.5 text-center">
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Ток Ip</span><strong class="text-xs font-mono text-white">${cur.toFixed(1)} А</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Допуст. Iд'</span><strong class="text-xs font-mono text-amber-300">${rec.totIdop} А (${Math.round(rec.loadPct)}%)</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Потеря &Delta;U</span><strong class="text-xs font-mono ${duColor}">${rec.dPct.toFixed(2)}% (${rec.dV.toFixed(1)}В)</strong></div>
+                        <div class="pill-control py-2 px-1"><span class="text-[9px] text-slate-400 block">Ток участка</span><strong class="text-xs font-mono text-white">${rec.current.toFixed(1)} А</strong></div>
+                        <div class="pill-control py-2 px-1"><span class="text-[9px] text-slate-400 block">Загрузка</span><strong class="text-xs font-mono text-amber-300">${Math.round(rec.loadPct)}%</strong></div>
+                        <div class="pill-control py-2 px-1"><span class="text-[9px] text-slate-400 block">Потери линии</span><strong class="text-xs font-mono ${totalAfter <= lim ? 'text-emerald-300' : 'text-rose-300'}">${totalAfter.toFixed(2)}%</strong></div>
                     </div>
-                    <div class="text-[10px] text-slate-400 font-mono">R<sub>${theta}°</sub> = <strong class="text-rose-300">${rec.r0.toFixed(3)}</strong> Ом/км • &theta; жилы = ${theta} °C</div>
-                    <div class="overflow-hidden rounded-xl border border-[#8b5cf6]/25 bg-[#0b0a17]/70">
-                        <table class="w-full text-left text-xs">
-                            <thead><tr class="text-slate-400 text-[10px] border-b border-[#8b5cf6]/20 bg-[#07060e]/90"><th class="py-2 px-2.5">Сечение</th><th class="py-2 px-2">Iдоп' (Загр.)</th><th class="py-2 px-2">&Delta;U</th><th class="py-2 px-2 text-right">Статус</th></tr></thead>
-                            <tbody>${slice.map(x => `<tr class="border-b border-[#8b5cf6]/15 ${x.sec === rec.sec ? 'bg-emerald-500/15 text-white font-bold' : 'text-slate-300'}"><td class="py-2 px-2.5 font-mono">${x.sec} мм² ${x.sec === rec.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono ${x.totIdop >= cur ? '' : 'text-rose-400 font-bold'}">${x.totIdop} А (${Math.round(x.loadPct)}%)</td><td class="py-2 px-2 font-mono ${x.dPct <= lim ? '' : 'text-rose-400 font-bold'}">${x.dPct.toFixed(2)}%</td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok === null ? 'Нет данных' : x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}</tbody>
-                        </table>
-                    </div>
-                </div>`;
+                    <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                        <span>Потери участка: <strong class="font-mono text-white">${rec.segmentDrop.toFixed(2)}%</strong> • Iдоп: <strong class="font-mono text-white">${rec.idop} А</strong></span>
+                        <button type="button" onclick="applyVliSectionRec(${seg.id},${rec.sec})" class="px-3 py-1.5 rounded-lg neon-btn text-white text-[10px] font-bold whitespace-nowrap">Применить сечение</button>
+                    </div>` : `
+                    <div class="text-[10px] text-rose-300">Даже максимальное сечение не обеспечивает одновременно допустимый ток и суммарные потери линии ≤ ${lim.toFixed(2)}%. Проверьте нагрузку, длину и выбранные сечения других участков.</div>`;
+                return `
+                    <div class="glass-panel rounded-xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0"><div class="text-[10px] text-slate-400 uppercase tracking-wider">Участок ${index + 1} • ${esc(seg.name)}</div>
+                            <div class="text-lg font-bold font-mono text-white">${resultTitle}</div></div>
+                            ${badge}
+                        </div>
+                        ${recMetrics}
+                        <div class="overflow-x-auto rounded-lg border border-white/10">
+                            <table class="w-full text-left text-[10px]">
+                                <thead class="bg-black/20 text-slate-400"><tr>
+                                    <th class="py-2 px-2">Сечение</th><th class="py-2 px-2">Iдоп / загрузка</th>
+                                    <th class="py-2 px-2">ΔU участка</th><th class="py-2 px-2">ΔU линии</th><th class="py-2 px-2 text-right">Статус</th>
+                                </tr></thead><tbody>${tableRows}</tbody>
+                            </table>
+                        </div>
+                        <div class="text-[9px] text-slate-500">Текущее сечение участка: ${seg.sec} мм² • Текущие суммарные потери линии: ${currentTotal.toFixed(2)}%</div>
+                    </div>`;
+            }).join('');
         }
-        function applyVliRec(sec, type, p, len, cos) { state.vliSegs.push({ id: Date.now(), name: `Подобранный ${VLI_TYPE_NAME[type]} ${sec} мм²`, type, sec, len, mode: 'P', p, i: 50, cos }); saveState(); switchVliSubTab('drop'); showToast('Добавлено в расчёт ВЛИ'); }
+
+        function applyVliSectionRec(id, sec) {
+            const seg = state.vliSegs.find(x => x.id === id);
+            if (!seg) return;
+            seg.sec = sec;
+            saveState();
+            renderVliSegments();
+            updateVliSummary();
+            showToast('Рекомендуемое сечение применено к участку');
+        }
 
         // === МОДУЛЬ 6 / 10 кВ ===
         function initHvControls() {
