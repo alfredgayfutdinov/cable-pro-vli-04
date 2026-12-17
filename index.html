@@ -2717,16 +2717,17 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
             return { ...p, totIdop: p.iDop, cur, dV, dPct, dP, loadPct: p.iDop > 0 ? (cur / p.iDop) * 100 : 0 };
         }
 
-        function setVliVoltage(v) { state.vliV = v; saveState(); renderVliSegments(); updateVliSummary(); }
-        function onVliLimitInput(v) { const n = parseFloat(v); if (n > 0) { state.vliLimit = n; saveState(); renderVliSegments(); updateVliSummary(); } }
+        function resetVliManualSections() { state.vliSegs.forEach(seg => { seg.secManual = false; }); }
+        function setVliVoltage(v) { state.vliV = v; resetVliManualSections(); saveState(); renderVliSegments(); updateVliSummary(); }
+        function onVliLimitInput(v) { const n = parseFloat(v); if (n > 0) { state.vliLimit = n; resetVliManualSections(); saveState(); renderVliSegments(); updateVliSummary(); } }
         function onVliTempInput(v) {
             const n = parseFloat(v);
             if (n >= 20 && n <= 90) {
-                state.vliTemp = n; saveState(); renderVliSegments(); updateVliSummary();
+                state.vliTemp = n; resetVliManualSections(); saveState(); renderVliSegments(); updateVliSummary();
                 document.getElementById('header-subtitle').textContent = 'Расчёт ВЛИ 0,4 кВ • СИП-2 / СИП-4 • θ жилы ' + n + ' °C';
             }
         }
-        function onVliKInput(v) { const n = parseFloat(v); if (n >= 0.5 && n <= 1.2) { state.vliK = n; saveState(); renderVliSegments(); updateVliSummary(); } }
+        function onVliKInput(v) { const n = parseFloat(v); if (n >= 0.5 && n <= 1.2) { state.vliK = n; resetVliManualSections(); saveState(); renderVliSegments(); updateVliSummary(); } }
 
         function renderVliSegments() {
             document.getElementById('vli-segments-count-badge').textContent = state.vliSegs.length;
@@ -2766,7 +2767,8 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
             const s = state.vliSegs.find(x => x.id === id); if (!s) return;
             s[f] = v;
             if (f === 'sec') s.secManual = true;
-            if (f === 'type') { s.secManual = false; if (!VLI_DB[s.sec][v]) s.sec = vliSecsFor(v).slice(-1)[0]; }   // СИП-4: максимум 120 мм²
+            else if (['len', 'p', 'i', 'cos', 'mode', 'type'].includes(f)) s.secManual = false;
+            if (f === 'type' && !VLI_DB[s.sec][v]) s.sec = vliSecsFor(v).slice(-1)[0];   // СИП-4: максимум 120 мм²
             saveState();
             if (full) renderVliSegments();
             else {
