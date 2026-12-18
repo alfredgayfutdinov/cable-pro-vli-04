@@ -7,8 +7,8 @@ export function SchematicEditor({ project, tool, selectedId, onSelect, onAdd, on
  const [draggingId, setDraggingId] = useState<string | null>(null);
  const [connectStart, setConnectStart] = useState<string | null>(null);
  const [scale, setScale] = useState(1);
- const pointFromEvent = (event: MouseEvent<SVGSVGElement>) => { const rect = svgRef.current!.getBoundingClientRect(); return { x: (event.clientX - rect.left) / scale, y: (event.clientY - rect.top) / scale }; };
- const handleCanvasClick = (event: MouseEvent<SVGSVGElement>) => {
+ const pointFromEvent = (event: MouseEvent<SVGElement>) => { const rect = svgRef.current!.getBoundingClientRect(); return { x: (event.clientX - rect.left) / scale, y: (event.clientY - rect.top) / scale }; };
+ const handleCanvasClick = (event: MouseEvent<SVGRectElement>) => {
   if (tool === 'transformer' || tool === 'support' || tool === 'consumer') { const p = pointFromEvent(event); onAdd(p.x, p.y); } else onSelect(null);
  };
  const handleNodeClick = (event: React.MouseEvent, element: NetworkElement) => {
