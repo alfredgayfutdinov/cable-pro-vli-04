@@ -18,7 +18,7 @@ export function SchematicEditor({ project, tool, selectedId, onSelect, onAdd, on
  };
  const handleMouseMove = (event: React.MouseEvent<SVGSVGElement>) => { if (!draggingId || tool !== 'select') return; const p = pointFromEvent(event); onMove(draggingId, p.x, p.y); };
  return <div className="schematic-viewport">
-  <svg ref={svgRef} className={tool === 'select' ? 'schematic-svg' : 'schematic-svg placement-mode'} onClick={handleCanvasClick} onMouseMove={handleMouseMove} onMouseUp={() => setDraggingId(null)} role="img" aria-label="Схема воздушной линии">
+  <svg ref={svgRef} className={tool === 'select' ? 'schematic-svg' : 'schematic-svg placement-mode'} onMouseMove={handleMouseMove} onMouseUp={() => setDraggingId(null)} role="img" aria-label="Схема воздушной линии">
    <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#e5e8eb" /></pattern></defs>
    <rect width="100%" height="100%" fill="url(#grid)" onClick={handleCanvasClick} />
    <g transform={`scale(${scale})`}>
