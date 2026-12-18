@@ -1,5 +1,13 @@
 export type NetworkElementType = 'transformer' | 'support' | 'consumer';
-export interface NetworkElement { id: string; type: NetworkElementType; label: string; x: number; y: number; powerKw?: number; phase?: 'A' | 'B' | 'C' | 'ABC'; }
+export type SupportType = 'single' | 'double' | 'triple' | 'paired' | 'triple-paired';
+export const SUPPORT_TYPE_LABELS: Record<SupportType, string> = {
+ single: 'Одностоечная',
+ double: 'Двухстоечная',
+ triple: 'Трёхстоечная',
+ paired: 'Двухстоечная (сплочённая)',
+ 'triple-paired': 'Трёхстоечная (сплочённая)',
+};
+export interface NetworkElement { id: string; type: NetworkElementType; label: string; x: number; y: number; powerKw?: number; phase?: 'A' | 'B' | 'C' | 'ABC'; supportType?: SupportType; }
 export interface LineSegment { id: string; from: string; to: string; lengthM: number; sip: string; }
 export interface NetworkProject { id: string; name: string; elements: NetworkElement[]; segments: LineSegment[]; }
 export type EditorTool = 'select' | NetworkElementType | 'connect';
@@ -7,4 +15,5 @@ export const createEmptyProject = (): NetworkProject => ({ id: crypto.randomUUID
 export const createElement = (type: NetworkElementType, x: number, y: number, index: number): NetworkElement => ({
  id: crypto.randomUUID(), type, label: type === 'transformer' ? 'ТП' : type === 'support' ? `П${index}` : `ЭП${index}`, x, y,
  ...(type === 'consumer' ? { powerKw: 5, phase: 'A' as const } : {}),
+ ...(type === 'support' ? { supportType: 'single' as const } : {}),
 });
