@@ -1,11 +1,7 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  base: './',
+  base: '/cable-pro-vli-04/',
   plugins: [react()],
-  test: {
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
-  },
 });
