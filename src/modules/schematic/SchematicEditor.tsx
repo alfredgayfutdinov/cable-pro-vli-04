@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import type { EditorTool, NetworkElement, NetworkProject } from '../../domain/model/network';
 interface Props { project: NetworkProject; tool: EditorTool; selectedId: string | null; onSelect: (id: string | null) => void; onAdd: (x: number, y: number) => void; onMove: (id: string, x: number, y: number) => void; onConnect: (from: string, to: string) => void; }
 export function SchematicEditor({ project, tool, selectedId, onSelect, onAdd, onMove, onConnect }: Props) {
@@ -6,9 +7,8 @@ export function SchematicEditor({ project, tool, selectedId, onSelect, onAdd, on
  const [draggingId, setDraggingId] = useState<string | null>(null);
  const [connectStart, setConnectStart] = useState<string | null>(null);
  const [scale, setScale] = useState(1);
- const pointFromEvent = (event: React.MouseEvent<SVGSVGElement>) => { const rect = svgRef.current!.getBoundingClientRect(); return { x: (event.clientX - rect.left) / scale, y: (event.clientY - rect.top) / scale }; };
- const handleCanvasClick = (event: React.MouseEvent<SVGSVGElement>) => {
-  if (event.target !== svgRef.current) return;
+ const pointFromEvent = (event: MouseEvent<SVGSVGElement>) => { const rect = svgRef.current!.getBoundingClientRect(); return { x: (event.clientX - rect.left) / scale, y: (event.clientY - rect.top) / scale }; };
+ const handleCanvasClick = (event: MouseEvent<SVGSVGElement>) => {
   if (tool === 'transformer' || tool === 'support' || tool === 'consumer') { const p = pointFromEvent(event); onAdd(p.x, p.y); } else onSelect(null);
  };
  const handleNodeClick = (event: React.MouseEvent, element: NetworkElement) => {
@@ -20,7 +20,7 @@ export function SchematicEditor({ project, tool, selectedId, onSelect, onAdd, on
  return <div className="schematic-viewport">
   <svg ref={svgRef} className={tool === 'select' ? 'schematic-svg' : 'schematic-svg placement-mode'} onClick={handleCanvasClick} onMouseMove={handleMouseMove} onMouseUp={() => setDraggingId(null)} role="img" aria-label="Схема воздушной линии">
    <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#e5e8eb" /></pattern></defs>
-   <rect width="100%" height="100%" fill="url(#grid)" />
+   <rect width="100%" height="100%" fill="url(#grid)" onClick={handleCanvasClick} />
    <g transform={`scale(${scale})`}>
     {project.segments.map(segment => { const a = project.elements.find(e => e.id === segment.from); const b = project.elements.find(e => e.id === segment.to); if (!a || !b) return null; return <g key={segment.id}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#3b78a5" strokeWidth="2.5" /><text x={(a.x+b.x)/2} y={(a.y+b.y)/2-9} textAnchor="middle" className="segment-label">{segment.sip} · {segment.lengthM} м</text></g>; })}
     {project.elements.map(element => <g key={element.id} transform={`translate(${element.x} ${element.y})`} onClick={event => handleNodeClick(event, element)} onMouseDown={() => tool === 'select' && setDraggingId(element.id)} className="diagram-node">
