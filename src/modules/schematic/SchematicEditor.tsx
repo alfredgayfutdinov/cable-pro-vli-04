@@ -2,6 +2,9 @@ import { useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import type { EditorTool, NetworkElement, NetworkProject } from '../../domain/model/network';
 import { SupportSymbol } from './SupportSymbol';
+import { TransformerSymbol } from './TransformerSymbol';
+import { ConsumerSymbol } from './ConsumerSymbol';
+import { SegmentSymbol } from './SegmentSymbol';
 interface Props { project: NetworkProject; tool: EditorTool; selectedId: string | null; onSelect: (id: string | null) => void; onAdd: (x: number, y: number) => void; onMove: (id: string, x: number, y: number) => void; onConnect: (from: string, to: string) => void; }
 export function SchematicEditor({ project, tool, selectedId, onSelect, onAdd, onMove, onConnect }: Props) {
  const svgRef = useRef<SVGSVGElement>(null);
@@ -12,24 +15,23 @@ export function SchematicEditor({ project, tool, selectedId, onSelect, onAdd, on
  const handleCanvasClick = (event: MouseEvent<SVGRectElement>) => {
   if (tool === 'transformer' || tool === 'support' || tool === 'consumer') { const p = pointFromEvent(event); onAdd(p.x, p.y); } else onSelect(null);
  };
- const handleNodeClick = (event: React.MouseEvent, element: NetworkElement) => {
+ const handleNodeClick = (event: MouseEvent<SVGGElement>, element: NetworkElement) => {
   event.stopPropagation();
   if (tool === 'connect') { if (!connectStart) setConnectStart(element.id); else if (connectStart !== element.id) { onConnect(connectStart, element.id); setConnectStart(null); } return; }
   onSelect(element.id);
  };
- const handleMouseMove = (event: React.MouseEvent<SVGSVGElement>) => { if (!draggingId || tool !== 'select') return; const p = pointFromEvent(event); onMove(draggingId, p.x, p.y); };
+ const handleMouseMove = (event: MouseEvent<SVGSVGElement>) => { if (!draggingId || tool !== 'select') return; const p = pointFromEvent(event); onMove(draggingId, p.x, p.y); };
  return <div className="schematic-viewport">
   <svg ref={svgRef} className={tool === 'select' ? 'schematic-svg' : 'schematic-svg placement-mode'} onMouseMove={handleMouseMove} onMouseUp={() => setDraggingId(null)} role="img" aria-label="Схема воздушной линии">
    <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#e5e8eb" /></pattern></defs>
    <rect width="100%" height="100%" fill="url(#grid)" onClick={handleCanvasClick} />
    <g transform={`scale(${scale})`}>
-    {project.segments.map(segment => { const a = project.elements.find(e => e.id === segment.from); const b = project.elements.find(e => e.id === segment.to); if (!a || !b) return null; return <g key={segment.id}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#3b78a5" strokeWidth="2.5" /><text x={(a.x+b.x)/2} y={(a.y+b.y)/2-9} textAnchor="middle" className="segment-label">{segment.sip} · {segment.lengthM} м</text></g>; })}
+    {project.segments.map(segment => { const a = project.elements.find(e => e.id === segment.from); const b = project.elements.find(e => e.id === segment.to); if (!a || !b) return null; return <SegmentSymbol key={segment.id} segment={segment} x1={a.x} y1={a.y} x2={b.x} y2={b.y}/>; })}
     {project.elements.map(element => <g key={element.id} transform={`translate(${element.x} ${element.y})`} onClick={event => handleNodeClick(event, element)} onMouseDown={() => tool === 'select' && setDraggingId(element.id)} className="diagram-node">
-     {element.type === 'transformer' ? <><rect x="-18" y="-18" width="36" height="36" fill="#246d9b" stroke={selectedId===element.id?'#d99a32':'#164d71'} strokeWidth={selectedId===element.id?3:1.5}/><text y="4" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700">ТП</text></> :
+     {element.type === 'transformer' ? <><TransformerSymbol label={element.label} selected={selectedId===element.id}/><text x={element.captionX ?? 0} y={element.captionY ?? 48} textAnchor="middle" className="transformer-caption">{element.label} · {element.transformerPowerKva ?? 100} кВА · {element.voltageKv ?? 0.4} кВ</text></> :
       element.type === 'support' ? <SupportSymbol type={element.supportType ?? 'single'} selected={selectedId===element.id} label={element.label}/> :
-      <><rect x="-28" y="-14" width="56" height="28" rx="3" fill="#fff" stroke={selectedId===element.id?'#d99a32':'#5c6670'} strokeWidth={selectedId===element.id?3:1.5}/><text y="4" textAnchor="middle" fill="#303941" fontSize="10">{element.label}</text></>}
-     {element.type !== 'support' && <text y="34" textAnchor="middle" className="node-label">{element.type==='consumer'? `${element.powerKw} кВт`:element.label}</text>}
-     {connectStart===element.id && <circle r="25" fill="none" stroke="#d99a32" strokeWidth="2"/>}
+      <ConsumerSymbol label={element.label} powerKw={element.powerKw ?? 0} selected={selectedId===element.id} offsetX={element.symbolOffsetX ?? 62} offsetY={element.symbolOffsetY ?? 0}/>}
+     {connectStart===element.id && <circle r="30" fill="none" stroke="#d99a32" strokeWidth="2"/>}
     </g>)}
    </g>
   </svg>
