@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Activity, Cable, FileText, FolderOpen, Network, Save, Settings, ShieldCheck, Trash2 } from 'lucide-react';
-import { createElement, createEmptyProject, type EditorTool, type NetworkElement, type NetworkElementType } from '../domain/model/network';
+import { createElement, createEmptyProject, type EditorTool, type NetworkElement, type NetworkElementType, type SupportType, SUPPORT_TYPE_LABELS } from '../domain/model/network';
 import { SchematicEditor } from '../modules/schematic/SchematicEditor';
 
 const tabs = ['Схема', 'Расчёты', 'Таблицы', 'Отчёт', 'Настройки'];
@@ -64,6 +64,7 @@ export function App() {
    </section>
    <aside className="side-panel right-panel"><div className="right-tabs"><button className="selected">Свойства</button><button>Результаты</button><button>Проверки</button><button>Замечания</button></div>
     {selected ? <div className="properties-form"><div className="panel-heading">ПАРАМЕТРЫ ЭЛЕМЕНТА</div><label>Обозначение</label><input value={selected.label} onChange={e=>updateSelected({label:e.target.value})}/><label>Тип элемента</label><input value={selected.type==='transformer'?'Трансформаторная подстанция':selected.type==='support'?'Опора':'Потребитель'} readOnly/>
+     {selected.type==='support' && <><label>Конструкция опоры</label><select value={selected.supportType ?? 'single'} onChange={e=>updateSelected({supportType:e.target.value as SupportType})}>{Object.entries(SUPPORT_TYPE_LABELS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></>}
      {selected.type==='consumer' && <><label>Мощность, кВт</label><input type="number" min="0" step="0.1" value={selected.powerKw ?? 0} onChange={e=>updateSelected({powerKw:Number(e.target.value)})}/><label>Фаза</label><select value={selected.phase ?? 'A'} onChange={e=>updateSelected({phase:e.target.value as NetworkElement['phase']})}><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="ABC">ABC</option></select></>}
      <button className="delete-button" onClick={deleteSelected}><Trash2 size={14}/> Удалить элемент</button>
     </div> : <div className="properties-empty"><FileText size={25}/><strong>Элемент не выбран</strong><span>Выберите элемент на схеме или в дереве сети, чтобы просмотреть и изменить его свойства.</span></div>}
